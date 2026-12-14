@@ -60,7 +60,7 @@ auto benchmark_sort(benchmark::State & state) -> void {
 constexpr auto insertion_sort = [](containers::range auto && r) -> void {
 	auto const first = containers::begin(r);
 	auto const last = containers::end(r);
-    for (auto it = first; it != last; ++it) {
+	for (auto it = first; it != last; ++it) {
 		auto const sorted = containers::subrange(first, it);
 		auto const insertion = ::containers::find_if(
 			sorted,
@@ -72,7 +72,7 @@ constexpr auto insertion_sort = [](containers::range auto && r) -> void {
 			containers::next(it)
 		);
 		bounded::relocate_at(*insertion, temp.value);
-    }
+	}
 };
 
 using containers::chunked_insertion_sort;

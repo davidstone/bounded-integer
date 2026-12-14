@@ -81,7 +81,7 @@ struct [[clang::trivial_abi]] static_vector : private lexicographical_comparison
 	}
 
 	auto operator=(static_vector &&) & -> static_vector & requires(capacity_ == 0_bi or bounded::trivially_move_assignable<T>) = default;
-	constexpr auto operator=(static_vector && other) & noexcept(std::is_nothrow_move_assignable_v<T> and std::is_nothrow_move_constructible_v<T>)  -> static_vector &
+	constexpr auto operator=(static_vector && other) & noexcept(std::is_nothrow_move_assignable_v<T> and std::is_nothrow_move_constructible_v<T>) -> static_vector &
 		requires(capacity_ != 0_bi and !bounded::trivially_move_assignable<T> and bounded::move_assignable<T>)
 	{
 		containers::assign(*this, std::move(other));

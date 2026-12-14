@@ -218,7 +218,7 @@ public:
 
 private:
 	template<typename Index>
-	constexpr auto emplace_impl(Index const index, bounded::construct_function_for<type_at<Index>> auto && construct_, auto && destroy_active) & -> auto &  {
+	constexpr auto emplace_impl(Index const index, bounded::construct_function_for<type_at<Index>> auto && construct_, auto && destroy_active) & -> auto & {
 		using value_t = type_at<Index>;
 		if constexpr (noexcept(value_t(OPERATORS_FORWARD(construct_)()))) {
 			destroy_active();

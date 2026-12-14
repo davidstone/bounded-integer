@@ -141,10 +141,10 @@ struct inplace_vector {
 	constexpr auto begin() const noexcept -> const_iterator {
 		return containers::to_address(containers::begin(m_impl));
 	}
-	constexpr auto end() noexcept -> iterator  {
+	constexpr auto end() noexcept -> iterator {
 		return containers::to_address(containers::end(m_impl));
 	}
-	constexpr auto end() const noexcept -> const_iterator  {
+	constexpr auto end() const noexcept -> const_iterator {
 		return containers::to_address(containers::end(m_impl));
 	}
 	constexpr auto rbegin() noexcept -> reverse_iterator {
@@ -163,7 +163,7 @@ struct inplace_vector {
 	constexpr auto cbegin() const noexcept -> const_iterator {
 		return begin();
 	}
-	constexpr auto cend() const noexcept -> const_iterator  {
+	constexpr auto cend() const noexcept -> const_iterator {
 		return end();
 	}
 	constexpr auto crbegin() const noexcept -> const_reverse_iterator {

@@ -262,7 +262,7 @@ private:
 } // namespace tv
 
 template<typename T>
-struct bounded::tombstone<tv::optional_storage<T>>  {
+struct bounded::tombstone<tv::optional_storage<T>> {
 	static constexpr auto make(auto const index) noexcept -> tv::optional_storage<T> {
 		return tv::optional_storage<T>(tombstone_tag(), index);
 	}

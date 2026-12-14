@@ -76,10 +76,10 @@ struct sized_list {
 		return iterator(containers::begin(m_impl));
 	}
 
-	constexpr auto end() const noexcept -> const_iterator  {
+	constexpr auto end() const noexcept -> const_iterator {
 		return const_iterator(containers::end(m_impl));
 	}
-	constexpr auto end() noexcept -> iterator  {
+	constexpr auto end() noexcept -> iterator {
 		return iterator(containers::end(m_impl));
 	}
 
@@ -236,13 +236,13 @@ struct list {
 		return begin();
 	}
 
-	constexpr auto end() const noexcept -> const_iterator  {
+	constexpr auto end() const noexcept -> const_iterator {
 		return m_impl.end();
 	}
-	constexpr auto end() noexcept -> iterator  {
+	constexpr auto end() noexcept -> iterator {
 		return m_impl.end();
 	}
-	constexpr auto cend() const noexcept -> const_iterator  {
+	constexpr auto cend() const noexcept -> const_iterator {
 		return end();
 	}
 

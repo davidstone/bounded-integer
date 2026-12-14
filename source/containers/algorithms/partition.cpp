@@ -61,7 +61,7 @@ concept decrementable = requires(T value) { --value; };
 
 struct partition_t {
 	template<iterator ForwardIterator>
-	static constexpr auto operator()(ForwardIterator first, sentinel_for<ForwardIterator> auto last, auto predicate) -> ForwardIterator  {
+	static constexpr auto operator()(ForwardIterator first, sentinel_for<ForwardIterator> auto last, auto predicate) -> ForwardIterator {
 		auto advance_first = [&]{
 			first = containers::find_if_not(first, last, predicate);
 		};

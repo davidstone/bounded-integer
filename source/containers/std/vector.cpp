@@ -186,13 +186,13 @@ struct vector {
 		return begin();
 	}
 
-	constexpr auto end() const noexcept -> const_iterator  {
+	constexpr auto end() const noexcept -> const_iterator {
 		return containers::to_address(containers::end(m_impl));
 	}
-	constexpr auto end() noexcept -> iterator  {
+	constexpr auto end() noexcept -> iterator {
 		return containers::to_address(containers::end(m_impl));
 	}
-	constexpr auto cend() const noexcept -> const_iterator  {
+	constexpr auto cend() const noexcept -> const_iterator {
 		return end();
 	}
 
