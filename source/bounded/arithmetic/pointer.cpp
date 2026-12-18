@@ -10,13 +10,13 @@ import bounded.bounded_integer;
 namespace bounded {
 
 export template<typename T>
-constexpr auto operator+(T * const & ptr, bounded_integer auto const number) -> T * {
+constexpr auto operator+(T * const ptr, bounded_integer auto const number) -> T * {
 	return ptr + number.value();
 }
 
 
 export template<typename T>
-constexpr auto operator+(bounded_integer auto const number, T * const & ptr) -> T * {
+constexpr auto operator+(bounded_integer auto const number, T * const ptr) -> T * {
 	return number.value() + ptr;
 }
 
