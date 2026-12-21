@@ -7,6 +7,7 @@ export module containers.span;
 
 import containers.begin_end;
 export import containers.common_iterator_functions;
+import bounded.constant_integer;
 import containers.contiguous_range;
 import containers.data;
 import containers.index_type;
@@ -19,7 +20,6 @@ import containers.size;
 import containers.to_address;
 
 import bounded;
-import numeric_traits;
 import std_module;
 
 using namespace bounded::literal;
@@ -28,9 +28,6 @@ namespace containers {
 
 template<typename U, typename T>
 concept element_compatible = bounded::convertible_to<std::remove_reference_t<U>(*)[], T(*)[]>;
-
-template<typename T>
-concept is_constant = numeric_traits::min_value<T> == numeric_traits::max_value<T>;
 
 export template<typename T, bounded::bounded_integer Size = array_size_type<T>>
 struct span {
@@ -72,10 +69,10 @@ struct span {
 	constexpr auto data() const -> T * {
 		return m_data;
 	}
-	static constexpr auto size() -> Size requires(is_constant<Size>) {
+	static constexpr auto size() -> Size requires(bounded::constant_integer<Size>) {
 		return Size();
 	}
-	constexpr auto size() const -> Size requires(!is_constant<Size>) {
+	constexpr auto size() const -> Size requires(!bounded::constant_integer<Size>) {
 		return m_size;
 	}
 

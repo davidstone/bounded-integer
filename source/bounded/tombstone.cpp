@@ -13,6 +13,7 @@ import bounded.arithmetic.operators;
 import bounded.bounded_integer;
 import bounded.comparison;
 import bounded.conditional_function;
+import bounded.constant_integer;
 import bounded.declval;
 import bounded.integer;
 import bounded.literal;
@@ -34,15 +35,6 @@ using namespace bounded::literal;
 // constexpr. This means all of the users of tombstone_traits would have to have
 // a separate code path guarded by `if consteval` to avoid the small object
 // optimization somehow.
-
-template<typename>
-constexpr auto is_constant = false;
-
-template<auto value>
-constexpr auto is_constant<integer<value, value>> = true;
-
-template<typename T>
-concept constant_integer = is_constant<T>;
 
 export template<typename T>
 struct tombstone {
