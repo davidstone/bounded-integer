@@ -137,6 +137,7 @@ target_sources(containers PUBLIC
 		has_member_data.cpp
 		has_member_size.cpp
 		index_type.cpp
+		indirect_bit_cast.cpp
 		initializer_range.cpp
 		insert.cpp
 		integer_range.cpp
@@ -285,6 +286,7 @@ target_sources(containers_test PRIVATE
 		test/format.cpp
 		test/forward_linked_list.cpp
 		test/front.cpp
+		test/indirect_bit_cast.cpp
 		test/is_container.cpp
 		test/insert.cpp
 		test/lazy_push_back.cpp

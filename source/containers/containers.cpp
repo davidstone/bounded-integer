@@ -91,6 +91,7 @@ export import containers.forward_random_access_range;
 export import containers.forward_range;
 export import containers.front;
 export import containers.index_type;
+export import containers.indirect_bit_cast;
 export import containers.initializer_range;
 export import containers.insert;
 export import containers.integer_range;
