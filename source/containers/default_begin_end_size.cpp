@@ -14,6 +14,8 @@ import containers.range;
 import containers.size;
 import containers.sized_range;
 
+import std_module;
+
 namespace containers {
 
 export struct default_begin_end_size {
@@ -28,9 +30,9 @@ export struct default_begin_end_size {
 	static constexpr auto get_size(sized_range auto const & range) {
 		return containers::size(range);
 	}
-	template<typename Range> requires requires { Range::size(); }
+	template<typename Range> requires requires { std::remove_reference_t<Range>::size(); }
 	static constexpr auto get_size() {
-		return Range::size();
+		return std::remove_reference_t<Range>::size();
 	}
 };
 
