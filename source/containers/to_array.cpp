@@ -36,25 +36,25 @@ constexpr auto make_index(auto const index) {
 }
 
 template<typename T, typename Source>
-constexpr auto to_array_impl(Source && source) {
+[[gnu::always_inline]] constexpr auto to_array_impl(Source && source) {
 	constexpr auto size = bounded::constant<containers::size(source)>;
 	static constexpr auto const [...indexes] = bounded::index_sequence_struct(size);
 	return array<T, size>({OPERATORS_FORWARD(source)[containers::make_index<Source>(indexes)]...});
 }
 export template<typename T, statically_sized_range Range>
-constexpr auto to_array(Range && source) {
+[[gnu::always_inline]] constexpr auto to_array(Range && source) {
 	return to_array_impl<T>(OPERATORS_FORWARD(source));
 }
 export template<statically_sized_range Range>
-constexpr auto to_array(Range && source) {
+[[gnu::always_inline]] constexpr auto to_array(Range && source) {
 	return to_array_impl<range_value_t<Range>>(OPERATORS_FORWARD(source));
 }
 export template<typename T, std::size_t size>
-constexpr auto to_array(c_array<T, size> && source) {
+[[gnu::always_inline]] constexpr auto to_array(c_array<T, size> && source) {
 	return to_array_impl<T>(std::move(source));
 }
 export template<typename T>
-constexpr auto to_array(empty_c_array_parameter) {
+[[gnu::always_inline]] constexpr auto to_array(empty_c_array_parameter) {
 	return array<T, 0_bi>();
 }
 
