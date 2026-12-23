@@ -7,7 +7,6 @@ export module containers.span;
 
 import containers.begin_end;
 export import containers.common_iterator_functions;
-import bounded.constant_integer;
 import containers.contiguous_range;
 import containers.data;
 import containers.index_type;

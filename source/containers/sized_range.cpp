@@ -5,7 +5,6 @@
 
 export module containers.sized_range;
 
-import bounded.constant_integer;
 import containers.forward_random_access_range;
 import containers.has_member_size;
 import containers.range;
