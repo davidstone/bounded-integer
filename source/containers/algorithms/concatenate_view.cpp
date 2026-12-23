@@ -223,13 +223,14 @@ private:
 };
 
 
+template<typename... Ranges>
+concept all_are_sized = (... and sized_range<Ranges>);
 
+template<typename... Ranges>
+concept all_are_statically_sized = all_are_sized<Ranges...> and (... and statically_sized_range<Ranges>);
 
 export template<typename... Ranges>
 struct concatenate_view {
-private:
-	static constexpr auto all_are_sized = (... and sized_range<Ranges>);
-public:
 	constexpr concatenate_view(Ranges && ... ranges):
 		m_ranges(OPERATORS_FORWARD(ranges)...)
 	{
@@ -263,7 +264,10 @@ public:
 		return std::default_sentinel;
 	}
 
-	constexpr auto size() const requires all_are_sized {
+	static constexpr auto size() requires all_are_statically_sized<Ranges...> {
+		return (... + std::remove_reference_t<Ranges>::size());
+	}
+	constexpr auto size() const requires all_are_sized<Ranges...> {
 		auto const & [...ranges] = m_ranges;
 		return (... + containers::size(ranges));
 	}
