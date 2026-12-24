@@ -41,7 +41,7 @@ template<typename T, typename Source>
 [[gnu::always_inline]] constexpr auto to_array_impl(Source && source) {
 	constexpr auto size = bounded::constant<::containers::size(source)>;
 	static constexpr auto const [...indexes] = bounded::index_sequence_struct(size);
-	auto it = ::containers::begin(source);
+	auto it = ::containers::begin(OPERATORS_FORWARD(source));
 	return array<T, size>({::containers::dereference_and_increment<Source>(it, indexes)...});
 }
 export template<typename T, statically_sized_range Range>
