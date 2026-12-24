@@ -135,6 +135,13 @@ struct integer_range {
 	constexpr auto end() const -> iterator {
 		return iterator(m_end, m_step);
 	}
+	static constexpr auto size() requires(
+		bounded::constant_integer<Sentinel> and
+		bounded::constant_integer<Integer> and
+		bounded::constant_integer<Step>
+	) {
+		return (Sentinel() - Integer()) / Step();
+	}
 
 	OPERATORS_BRACKET_SEQUENCE_RANGE_DEFINITIONS
 
