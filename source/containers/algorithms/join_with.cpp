@@ -25,6 +25,7 @@ import containers.linear_size;
 import containers.range;
 import containers.range_reference_t;
 import containers.range_size_t;
+import containers.range_value_t;
 import containers.sentinel_t;
 import containers.size;
 import containers.sized_range;
@@ -264,6 +265,18 @@ struct join_with {
 	// TODO: Support bidirectional?
 	static constexpr auto end() {
 		return std::default_sentinel;
+	}
+
+	static constexpr auto size() requires(
+		statically_sized_range<Range> and
+		statically_sized_range<range_value_t<Range>> and
+		statically_sized_range<Joiner>
+	) {
+		using outer = std::remove_reference_t<Range>;
+		using inner = range_value_t<Range>;
+		using joiner = std::remove_reference_t<Joiner>;
+		auto const outer_size = outer::size();
+		return outer_size * inner::size() + (outer_size - 1_bi) * joiner::size();
 	}
 
 	constexpr auto linear_size() const {

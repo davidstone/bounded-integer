@@ -10,6 +10,7 @@ import containers.algorithms.join_with;
 import containers.array;
 import containers.c_array;
 import containers.linear_size;
+import containers.sized_range;
 import containers.static_string;
 import containers.string_view;
 import containers.to_array;
@@ -161,4 +162,8 @@ static_assert(compare(
 	"a||b"_s
 ));
 
-static_assert(containers::linear_size(containers::join_with(containers::array{"a"_s, "ab"_s}, "abc"_s)) == 6_bi);
+static_assert(containers::linear_size(containers::join_with(containers::array{"a"_sv, "ab"_sv}, "abc"_s)) == 6_bi);
+static_assert(decltype(containers::join_with(containers::array{"a"_s, "a"_s}, "abc"_s))::size() == 5_bi);
+static_assert(!containers::statically_sized_range<
+	decltype(containers::join_with(containers::array{"a"_sv, "ab"_sv}, "abc"_s))
+>);
