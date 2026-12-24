@@ -7,6 +7,7 @@ export module containers.test.to_array;
 
 import containers.algorithms.generate;
 import containers.array;
+import containers.integer_range;
 import containers.range_value_t;
 import containers.to_array;
 
@@ -38,5 +39,7 @@ static_assert(array_non_copyable_empty.size() == 0_bi);
 
 static_assert(containers::to_array({1, 2, 3}) == containers::array{1, 2, 3});
 static_assert(containers::to_array(containers::indexed_generate_n(3_bi, [](auto) { return 2; })) == containers::array{2, 2, 2});
+static_assert(containers::to_array(containers::integer_range(3_bi)) == containers::array{0_bi, 1_bi, 2_bi});
+static_assert(containers::to_array(containers::generate_n(3_bi, [] { return 2; })) == containers::array{2, 2, 2});
 
 } // namespace

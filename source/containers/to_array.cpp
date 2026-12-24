@@ -12,9 +12,8 @@ export module containers.to_array;
 import containers.array;
 import containers.begin_end;
 import containers.c_array;
-import containers.index_type;
-import containers.is_container;
-import containers.maximum_array_size;
+import containers.dereference;
+import containers.iterator_t;
 import containers.range_value_t;
 import containers.size;
 import containers.sized_range;
@@ -26,32 +25,36 @@ using namespace bounded::literal;
 
 namespace containers {
 
-template<typename T>
-constexpr auto make_index(auto const index) {
-	if constexpr (std::is_array_v<std::remove_cvref_t<T>>) {
-		return std::size_t(index);
-	} else {
-		return containers::index_type<T>(index);
+template<typename Source>
+constexpr auto dereference_and_increment(iterator_t<Source> & it, auto const index) -> decltype(auto) {
+	// Do not use postfix increment. Some move-only iterators return `void` in
+	// their postfix increment, making the postfix version not compile.
+	// Additionally, postfix increment relies on nrvo instead of rvo, which
+	// sometimes fails.
+	if constexpr (index != 0_bi) {
+		++it;
 	}
+	return dereference<Source>(it);
 }
 
 template<typename T, typename Source>
 [[gnu::always_inline]] constexpr auto to_array_impl(Source && source) {
-	constexpr auto size = bounded::constant<containers::size(source)>;
+	constexpr auto size = bounded::constant<::containers::size(source)>;
 	static constexpr auto const [...indexes] = bounded::index_sequence_struct(size);
-	return array<T, size>({OPERATORS_FORWARD(source)[containers::make_index<Source>(indexes)]...});
+	auto it = ::containers::begin(source);
+	return array<T, size>({::containers::dereference_and_increment<Source>(it, indexes)...});
 }
 export template<typename T, statically_sized_range Range>
 [[gnu::always_inline]] constexpr auto to_array(Range && source) {
-	return to_array_impl<T>(OPERATORS_FORWARD(source));
+	return ::containers::to_array_impl<T>(OPERATORS_FORWARD(source));
 }
 export template<statically_sized_range Range>
 [[gnu::always_inline]] constexpr auto to_array(Range && source) {
-	return to_array_impl<range_value_t<Range>>(OPERATORS_FORWARD(source));
+	return ::containers::to_array_impl<range_value_t<Range>>(OPERATORS_FORWARD(source));
 }
 export template<typename T, std::size_t size>
 [[gnu::always_inline]] constexpr auto to_array(c_array<T, size> && source) {
-	return to_array_impl<T>(std::move(source));
+	return ::containers::to_array_impl<T>(std::move(source));
 }
 export template<typename T>
 [[gnu::always_inline]] constexpr auto to_array(empty_c_array_parameter) {
