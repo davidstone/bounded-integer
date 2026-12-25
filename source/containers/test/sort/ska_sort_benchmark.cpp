@@ -46,11 +46,7 @@ constexpr int profile_multiplier = 2;
 constexpr int max_profile_range = 1 << 20;
 
 auto get_value(benchmark::State const & state) {
-	return bounded::assume_in_range(
-		bounded::integer(state.range(0)),
-		0_bi,
-		bounded::constant<numeric_traits::max_value<std::int64_t>>
-	);
+	return bounded::assume_non_negative(bounded::integer(state.range(0)));
 }
 
 void benchmark_double_buffered_ska_sort(benchmark::State & state, auto create) {

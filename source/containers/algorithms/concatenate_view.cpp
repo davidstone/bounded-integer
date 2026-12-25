@@ -122,7 +122,8 @@ struct concatenate_view_iterator {
 	)
 	friend constexpr auto operator+(concatenate_view_iterator lhs, Offset const offset) -> concatenate_view_iterator {
 		BOUNDED_ASSERT(offset >= 0_bi);
-		auto remaining_offset = bounded::integer<0, bounded::builtin_max_value<Offset>>(::bounded::assume_in_range(offset, 0_bi, bounded::integer(numeric_traits::max_value<Offset>)));
+		using remaining_offset_t = bounded::integer<0, bounded::builtin_max_value<Offset>>;
+		auto remaining_offset = remaining_offset_t(::bounded::assume_in_range<remaining_offset_t>(offset));
 		auto specific_range = [&](auto const index) {
 			auto range = std::move(lhs).m_range_views[index];
 			if constexpr (std::same_as<Offset, bounded::constant_t<1>>) {

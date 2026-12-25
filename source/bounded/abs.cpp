@@ -6,8 +6,8 @@
 export module bounded.abs;
 
 import bounded.arithmetic.unary_minus;
+import bounded.assume_range;
 import bounded.bounded_integer;
-import bounded.cast;
 import bounded.comparison;
 import bounded.homogeneous_equals;
 import bounded.integer;
@@ -27,7 +27,7 @@ export constexpr auto abs(bounded_integer auto const value) {
 	} else {
 		// The 0 has to be there to restrict the range of possible values. Without
 		// it, abs(integer<-7, 3>) would be [-3, 7] instead of [0, 7].
-		return increase_min<0>(max(value, -value), unchecked);
+		return ::bounded::assume_non_negative(max(value, -value));
 	}
 }
 

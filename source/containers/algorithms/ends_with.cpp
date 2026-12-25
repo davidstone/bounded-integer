@@ -31,7 +31,7 @@ constexpr auto ends_with(Full && full, Suffix && suffix) -> bool {
 		if (suffix_size > full_size) {
 			return false;
 		}
-		auto const prefix_size = bounded::increase_min<0>(full_size - suffix_size);
+		auto const prefix_size = bounded::assume_non_negative(full_size - suffix_size);
 		return containers::equal(
 			containers::drop_exactly(OPERATORS_FORWARD(full), prefix_size),
 			OPERATORS_FORWARD(suffix)

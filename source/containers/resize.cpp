@@ -33,7 +33,7 @@ constexpr auto resize_impl(Container & container, auto const new_size, auto cons
 			}
 		}
 	} else {
-		auto const remaining = bounded::increase_min<0>(new_size - container_size, bounded::unchecked);
+		auto const remaining = bounded::assume_non_negative(new_size - container_size);
 		::containers::append(container, containers::generate_n(remaining, generator));
 	}
 }

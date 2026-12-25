@@ -308,7 +308,7 @@ struct join_with {
 				return partial_t(total_element_size, outer_range_size);
 			}
 		}();
-		auto const number_of_joiners = bounded::increase_min<0>(partial.outer_range_size - size_type(1_bi));
+		auto const number_of_joiners = bounded::assume_non_negative(partial.outer_range_size - size_type(1_bi));
 		auto const total_joiner_size = number_of_joiners * containers::linear_size(m_joiner);
 		return bounded::assume_in_range<size_type>(partial.total_element_size + total_joiner_size);
 	}

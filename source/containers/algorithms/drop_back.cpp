@@ -38,7 +38,7 @@ constexpr auto drop_back_exactly(Range && source, Count const count) {
 	auto const amount_to_keep = source_size - count;
 	return containers::take(
 		OPERATORS_FORWARD(source),
-		bounded::increase_min<0>(amount_to_keep)
+		bounded::assume_non_negative(amount_to_keep)
 	);
 }
 

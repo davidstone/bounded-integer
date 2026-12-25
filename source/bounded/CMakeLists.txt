@@ -42,12 +42,12 @@ target_sources(bounded PUBLIC
 		arithmetic/unary_minus.cpp
 		arithmetic/unary_plus.cpp
 		abs.cpp
+		assume_range.cpp
 		bounded.cpp
 		bounded_by_range.cpp
 		bounded_integer.cpp
 		builtin_integer.cpp
 		builtin_min_max_value.cpp
-		cast.cpp
 		character.cpp
 		check_in_range.cpp
 		checked_bit_cast.cpp

@@ -61,7 +61,7 @@ struct span {
 		requires element_compatible<iter_reference_t<Iterator>, T>
 	constexpr span(Iterator const first, Sentinel const last):
 		m_data(containers::to_address(first)),
-		m_size(bounded::increase_min<0>(last - first))
+		m_size(bounded::assume_non_negative(last - first))
 	{
 	}
 

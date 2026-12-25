@@ -26,7 +26,7 @@ constexpr auto exponential_force_reserve(
 	BOUNDED_ASSERT(current_capacity >= container.capacity());
 	container.reserve(bounded::check_in_range<Capacity>(::containers::reallocation_size(
 		current_capacity,
-		bounded::increase_min<1>(new_size)
+		bounded::assume_positive(new_size)
 	)));
 }
 
