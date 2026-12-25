@@ -37,6 +37,7 @@ export import bounded.hash;
 export import bounded.index_sequence_struct;
 export import bounded.integer;
 export import bounded.integral;
+export import bounded.is_power_of_2;
 export import bounded.isomorphic_to_integral;
 export import bounded.lazy_init;
 export import bounded.literal;
