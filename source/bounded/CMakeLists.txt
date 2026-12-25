@@ -75,6 +75,7 @@ target_sources(bounded PUBLIC
 		integral.cpp
 		integral_constant_of_integral.cpp
 		is_bounded_integer.cpp
+		is_power_of_2.cpp
 		isomorphic_to_integral.cpp
 		lazy_init.cpp
 		literal.cpp
@@ -131,6 +132,7 @@ target_sources(bounded_test PRIVATE
 		test/comparison.cpp
 		test/conditional.cpp
 		test/format.cpp
+		test/is_power_of_2.cpp
 		test/no_unique_address.cpp
 		test/stream.cpp
 		test/to_integer.cpp
