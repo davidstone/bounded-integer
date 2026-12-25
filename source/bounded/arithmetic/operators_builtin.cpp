@@ -22,15 +22,6 @@ export constexpr auto operator symbol(bounded_integer auto const lhs, builtin_in
 } \
 export constexpr auto operator symbol(builtin_integer auto const lhs, bounded_integer auto const rhs) { \
 	return (integer(lhs) symbol rhs).value(); \
-} \
-\
-export template<typename T, T rhs> \
-constexpr auto operator symbol(bounded_integer auto const lhs, std::integral_constant<T, rhs>) { \
-	return lhs symbol constant<rhs>; \
-} \
-export template<typename T, T lhs> \
-constexpr auto operator symbol(std::integral_constant<T, lhs>, bounded_integer auto const rhs) { \
-	return constant<lhs> symbol rhs; \
 }
 
 
@@ -46,11 +37,6 @@ BOUNDED_INTEGER_MIXED_OPERATOR_OVERLOADS(>>)
 } // namespace bounded
 
 namespace {
-
-static_assert(homogeneous_equals(
-	bounded::integer<1, 10>(bounded::constant<9>) + std::integral_constant<int, 5>{},
-	bounded::integer<6, 15>(bounded::constant<14>)
-));
 
 static_assert((bounded::constant<17> & 1) == 1);
 static_assert((bounded::constant<18> & 1) == 0);
