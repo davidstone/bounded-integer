@@ -14,7 +14,6 @@ import operators;
 
 #define BOUNDED_COMMON_ARITHMETIC(...) \
 	OPERATORS_IMPORT_COMPOUND_ASSIGNMENT(__VA_ARGS__) \
-	__VA_ARGS__ using operators::binary::operator-; \
 	__VA_ARGS__ using operators::postfix::operator++; \
 	__VA_ARGS__ using operators::postfix::operator--; \
 	__VA_ARGS__ using bounded::arithmetic::operator++; \

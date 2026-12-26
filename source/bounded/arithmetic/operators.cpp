@@ -18,6 +18,7 @@ export import bounded.arithmetic.divides;
 export import bounded.arithmetic.extreme_values;
 export import bounded.arithmetic.increment_decrement;
 export import bounded.arithmetic.left_shift;
+export import bounded.arithmetic.minus;
 export import bounded.arithmetic.modulus;
 export import bounded.arithmetic.multiplies;
 export import bounded.arithmetic.plus;

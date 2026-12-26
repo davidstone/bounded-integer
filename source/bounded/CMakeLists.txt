@@ -29,9 +29,10 @@ target_sources(bounded PUBLIC
 		arithmetic/extreme_values.cpp
 		arithmetic/left_shift.cpp
 		arithmetic/increment_decrement.cpp
+		arithmetic/min_max.cpp
+		arithmetic/minus.cpp
 		arithmetic/modulus.cpp
 		arithmetic/multiplies.cpp
-		arithmetic/min_max.cpp
 		arithmetic/operators_builtin.cpp
 		arithmetic/operators.cpp
 		arithmetic/plus.cpp

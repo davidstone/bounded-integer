@@ -74,7 +74,6 @@ static_assert(equal_values_and_types(from_temp, containers::array{1, 2}));
 static_assert(containers::forward_random_access_range<containers::concatenate_view<containers::string_view>>);
 
 using containers::operator+;
-using containers::operator-;
 using containers::operator+=;
 using containers::operator-=;
 using containers::operator++;

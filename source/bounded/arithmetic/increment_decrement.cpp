@@ -12,7 +12,7 @@ module;
 export module bounded.arithmetic.increment_decrement;
 
 import bounded.arithmetic.plus;
-import bounded.arithmetic.unary_minus;
+import bounded.arithmetic.minus;
 import bounded.integer;
 
 import operators;
@@ -21,7 +21,6 @@ import std_module;
 namespace bounded {
 
 OPERATORS_IMPORT_COMPOUND_ASSIGNMENT(export)
-export using operators::binary::operator-; \
 
 namespace {
 

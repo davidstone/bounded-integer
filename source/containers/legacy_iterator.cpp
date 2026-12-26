@@ -37,6 +37,11 @@ using namespace bounded::literal;
 
 namespace containers {
 
+export template<typename Iterator, typename Offset>
+concept iterator_subtractable = requires(Iterator it, Offset const offset) {
+	{ std::move(it) - offset } -> std::same_as<std::remove_cvref_t<Iterator>>;
+};
+
 template<typename Iterator>
 struct iterator_category_impl {
 	using type = typename Iterator::iterator_category;
@@ -137,6 +142,11 @@ public:
 	friend constexpr auto operator-(legacy_iterator const lhs, legacy_iterator const rhs) requires subtractable<Iterator> {
 		BOUNDED_ASSERT(static_cast<bool>(lhs.m_it) == static_cast<bool>(rhs.m_it));
 		return lhs.m_it ? static_cast<typename legacy_iterator<Iterator>::difference_type>(*lhs.m_it - *rhs.m_it) : 0;
+	}
+	friend constexpr auto operator-(legacy_iterator const lhs, bounded::integral auto const rhs) -> legacy_iterator requires iterator_subtractable<Iterator, iter_difference_t<Iterator>> {
+		return rhs == 0_bi ?
+			lhs :
+			legacy_iterator<Iterator>(*lhs.m_it - ::bounded::assume_in_range<iter_difference_t<Iterator>>(rhs));
 	}
 	friend constexpr auto operator--(legacy_iterator & it) -> legacy_iterator & {
 		--*it.m_it;

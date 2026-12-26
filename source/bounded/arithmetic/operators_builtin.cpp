@@ -24,15 +24,17 @@ export constexpr auto operator symbol(builtin_integer auto const lhs, bounded_in
 	return (integer(lhs) symbol rhs).value(); \
 }
 
-
 BOUNDED_INTEGER_MIXED_OPERATOR_OVERLOADS(+)
-// binary minus uses the generic operator
 BOUNDED_INTEGER_MIXED_OPERATOR_OVERLOADS(*)
 BOUNDED_INTEGER_MIXED_OPERATOR_OVERLOADS(&)
 BOUNDED_INTEGER_MIXED_OPERATOR_OVERLOADS(/)
 BOUNDED_INTEGER_MIXED_OPERATOR_OVERLOADS(%)
 BOUNDED_INTEGER_MIXED_OPERATOR_OVERLOADS(<<)
 BOUNDED_INTEGER_MIXED_OPERATOR_OVERLOADS(>>)
+
+export constexpr auto operator-(bounded_integer auto const lhs, builtin_integer auto const rhs) {
+	return (lhs - integer(rhs)).value();
+}
 
 } // namespace bounded
 
@@ -94,5 +96,7 @@ static_assert(plus_equals(9U, bounded::constant<3>) == 12);
 static_assert(minus_equals(9, bounded::constant<68>) == -59);
 static_assert(divides_equals(-59, bounded::constant<10>) == -5);
 static_assert(modulus_equals(-5, bounded::constant<4>) == -1);
+
+static_assert(bounded::constant<1> - 1ULL == 0);
 
 } // namespace
