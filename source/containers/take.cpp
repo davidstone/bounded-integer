@@ -60,6 +60,7 @@ private:
 
 template<typename Iterator, typename Count>
 struct counted_iterator : iterator_category_base<Iterator> {
+	static_assert(numeric_traits::min_value<Count> == 0_bi);
 	using difference_type = decltype(bounded::declval<Count>() - bounded::declval<Count>());
 
 	counted_iterator() = default;
