@@ -170,7 +170,7 @@ private:
 
 	static constexpr auto end_impl(auto && m_ranges) {
 		auto && [...ranges] = OPERATORS_FORWARD(m_ranges);
-		if constexpr (all_are_sized) {
+		if constexpr (all_are_sized and (... and iterator<sentinel_t<Ranges>>)) {
 			return zip_iterator(::containers::end(OPERATORS_FORWARD(ranges))...);
 		} else if constexpr (check_equal_sizes) {
 			return zip_sentinel(containers::end(OPERATORS_FORWARD(ranges))...);
