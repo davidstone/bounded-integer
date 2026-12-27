@@ -39,7 +39,7 @@ using namespace bounded::literal;
 namespace containers {
 
 enum class take_policy {
-	drop, exception
+	at_most, assume_exactly, all
 };
 
 template<typename Sentinel, take_policy>
@@ -87,9 +87,11 @@ struct counted_iterator : iterator_category_base<Iterator> {
 	}
 	template<typename Sentinel, take_policy policy>
 	friend constexpr auto operator==(counted_iterator const & lhs, counted_sentinel<Sentinel, policy> const & rhs) -> bool {
-		if constexpr (policy == take_policy::drop) {
+		if constexpr (policy == take_policy::at_most) {
 			return lhs.m_count == 0_bi or lhs.m_it == rhs.base();
-		} else {
+		} else if constexpr (policy == take_policy::assume_exactly) {
+			return lhs.m_count == 0_bi;
+		} else if constexpr (policy == take_policy::all) {
 			if (lhs.m_it == rhs.base()) {
 				return true;
 			}
@@ -97,6 +99,8 @@ struct counted_iterator : iterator_category_base<Iterator> {
 				throw std::runtime_error("Did not take all elements of range");
 			}
 			return false;
+		} else {
+			static_assert(false);
 		}
 	}
 
@@ -199,7 +203,7 @@ constexpr auto take_impl(Range && source, Count const count) {
 
 	if constexpr (sized_range<Range>) {
 		auto const source_size = bounded::integer(containers::size(source));
-		if constexpr (policy == take_policy::exception) {
+		if constexpr (policy == take_policy::all) {
 			if (source_size > count) {
 				throw std::runtime_error("Did not take all elements of range");
 			}
@@ -219,7 +223,7 @@ constexpr auto take_impl(Range && source, Count const count) {
 						containers::begin(OPERATORS_FORWARD(source)),
 						true_count
 					),
-					counted_sentinel<sentinel_t<Range>, policy>(
+					counted_sentinel<sentinel_t<Range>, take_policy::assume_exactly>(
 						containers::end(OPERATORS_FORWARD(source))
 					),
 					true_count
@@ -240,12 +244,12 @@ constexpr auto take_impl(Range && source, Count const count) {
 
 export template<range Range, bounded::bounded_integer Count> requires(numeric_traits::min_value<Count> >= 0_bi)
 constexpr auto take(Range && source, Count const count) {
-	return ::containers::take_impl<take_policy::drop>(OPERATORS_FORWARD(source), count);
+	return ::containers::take_impl<take_policy::at_most>(OPERATORS_FORWARD(source), count);
 }
 
 export template<range Range, bounded::bounded_integer Count> requires(0_bi <= numeric_traits::min_value<Count> and numeric_traits::min_value<range_size_t<Range>> <= numeric_traits::max_value<Count>)
 constexpr auto check_size_not_greater_than(Range && source, Count const count) {
-	return ::containers::take_impl<take_policy::exception>(OPERATORS_FORWARD(source), count);
+	return ::containers::take_impl<take_policy::all>(OPERATORS_FORWARD(source), count);
 }
 
 } // namespace containers
