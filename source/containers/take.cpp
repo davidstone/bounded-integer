@@ -216,15 +216,23 @@ constexpr auto take_impl(Range && source, Count const count) {
 			);
 		} else {
 			return containers::subrange(
-				counted_iterator(containers::begin(OPERATORS_FORWARD(source)), true_count),
-				counted_sentinel<sentinel_t<Range>, policy>(containers::end(OPERATORS_FORWARD(source))),
+				counted_iterator<iterator, count_type>(
+					containers::begin(OPERATORS_FORWARD(source)),
+					true_count
+				),
+				counted_sentinel<sentinel_t<Range>, policy>(
+					containers::end(OPERATORS_FORWARD(source))
+				),
 				true_count
 			);
 		}
 	} else {
 		auto const used_count = count_type(bounded::min(count, numeric_traits::max_value<count_type>));
 		return containers::subrange(
-			counted_iterator(containers::begin(OPERATORS_FORWARD(source)), used_count),
+			counted_iterator<iterator, count_type>(
+				containers::begin(OPERATORS_FORWARD(source)),
+				used_count
+			),
 			counted_sentinel<sentinel_t<Range>, policy>(containers::end(OPERATORS_FORWARD(source)))
 		);
 	}
