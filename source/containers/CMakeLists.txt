@@ -308,6 +308,7 @@ target_sources(containers_test PRIVATE
 		test/subrange.cpp
 		test/take.cpp
 		test/test_associative_container.cpp
+		test/test_ranges.cpp
 		test/test_reserve_and_capacity.cpp
 		test/test_sequence_container.cpp
 		test/test_set_size.cpp

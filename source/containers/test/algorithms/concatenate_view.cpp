@@ -8,6 +8,8 @@ export module containers.test.algorithms.concatenate_view;
 import containers.algorithms.compare;
 import containers.algorithms.concatenate_view;
 
+import containers.test.test_ranges;
+
 import containers.array;
 import containers.begin_end;
 import containers.common_iterator_functions;
@@ -73,39 +75,10 @@ static_assert(equal_values_and_types(from_temp, containers::array{1, 2}));
 
 static_assert(containers::forward_random_access_range<containers::concatenate_view<containers::string_view>>);
 
-using containers::operator+;
-using containers::operator+=;
-using containers::operator-=;
-using containers::operator++;
-using containers::operator++;
-
-struct input_iterator {
-	using difference_type = bounded::integer<-2, 2>;
-	input_iterator() = default;
-	input_iterator(input_iterator &&) = default;
-	input_iterator(input_iterator const &) = delete;
-	auto operator=(input_iterator &&) -> input_iterator & = default;
-	auto operator=(input_iterator const &) -> input_iterator & = delete;
-
-	constexpr auto operator*() const -> int {
-		return m_value;
-	}
-	friend constexpr auto operator+(input_iterator lhs, bounded::constant_t<1>) -> input_iterator {
-		++lhs.m_value;
-		return lhs;
-	}
-	friend constexpr auto operator==(input_iterator const & lhs, std::default_sentinel_t) -> bool {
-		return lhs.m_value == 2;
-	}
-
-private:
-	int m_value = 0;
-};
-
 static_assert(containers::equal(
 	containers::concatenate_view(
-		containers::subrange<input_iterator, std::default_sentinel_t>(input_iterator(), std::default_sentinel),
-		containers::subrange(input_iterator(), std::default_sentinel)
+		input_range_t(bounded::integer<0, 2>(2_bi)),
+		input_range_t(3_bi)
 	),
-	containers::array({0, 1, 0, 1})
+	containers::array({0, 1, 0, 1, 2})
 ));

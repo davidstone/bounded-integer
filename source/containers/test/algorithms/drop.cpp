@@ -17,6 +17,8 @@ export module containers.test.algorithms.drop;
 import containers.algorithms.compare;
 import containers.algorithms.drop;
 
+import containers.test.test_ranges;
+
 import containers.array;
 import containers.begin_end;
 import containers.common_iterator_functions;
@@ -42,108 +44,9 @@ constexpr auto sized_range = sized_range_t({0, 1, 2});
 static_assert(containers::contiguous_range<decltype(containers::drop(sized_range, 0_bi))>);
 static_assert(containers::contiguous_range<decltype(containers::drop_exactly(sized_range, 0_bi))>);
 
-inline namespace adl {
-
-BOUNDED_COMMON_ARITHMETIC()
-
-struct unsized_range_t {
-	struct const_iterator {
-		using underlying_iterator = containers::iterator_t<sized_range_t const>;
-		using difference_type = containers::iter_difference_t<underlying_iterator>;
-		constexpr explicit const_iterator(underlying_iterator const it):
-			m_it(it)
-		{
-		}
-		constexpr auto & operator*() const {
-			return *m_it;
-		}
-		OPERATORS_ARROW_DEFINITIONS
-
-		friend constexpr auto operator+(const_iterator const lhs, bounded::constant_t<1> const rhs) {
-			return const_iterator(lhs.m_it + rhs);
-		}
-
-		friend auto operator==(const_iterator, const_iterator) -> bool = default;
-
-	private:
-		underlying_iterator m_it;
-	};
-	constexpr auto begin() const {
-		return const_iterator(containers::begin(sized_range));
-	}
-	constexpr auto end() const {
-		return const_iterator(containers::end(sized_range));
-	}
-};
-constexpr auto unsized_range = unsized_range_t();
-
-struct input_iterator {
-	using underlying_iterator = containers::iterator_t<sized_range_t const>;
-	using difference_type = containers::iter_difference_t<underlying_iterator>;
-	constexpr input_iterator(underlying_iterator const it, underlying_iterator const last):
-		m_it(it),
-		m_last(last)
-	{
-	}
-	input_iterator(input_iterator &&) = default;
-	input_iterator(input_iterator const &) = delete;
-	auto operator=(input_iterator &&) -> input_iterator & = default;
-	auto operator=(input_iterator const &) -> input_iterator & = delete;
-
-	constexpr auto operator*() const -> auto & {
-		return *m_it;
-	}
-	OPERATORS_ARROW_DEFINITIONS
-
-	friend constexpr auto operator+(input_iterator lhs, bounded::constant_t<1>) {
-		++lhs.m_it;
-		return lhs;
-	}
-
-	friend constexpr auto operator==(input_iterator const & lhs, std::default_sentinel_t) -> bool {
-		return lhs.m_it == lhs.m_last;
-	}
-
-private:
-	underlying_iterator m_it;
-	underlying_iterator m_last;
-};
-
-struct sized_input_range_t {
-	sized_input_range_t() = default;
-	sized_input_range_t(sized_input_range_t &&) = default;
-	sized_input_range_t(sized_input_range_t const &) = delete;
-	auto operator=(sized_input_range_t &&) -> sized_input_range_t & = default;
-	auto operator=(sized_input_range_t const &) -> sized_input_range_t & = delete;
-
-	constexpr auto begin() && {
-		return input_iterator(containers::begin(sized_range), containers::end(sized_range));
-	}
-	constexpr auto end() const {
-		return std::default_sentinel;
-	}
-	constexpr auto size() const {
-		return containers::size(sized_range);
-	}
-};
-static_assert(containers::sized_range<sized_input_range_t>);
-
-struct input_range_t {
-	input_range_t() = default;
-	input_range_t(input_range_t &&) = default;
-	input_range_t(input_range_t const &) = delete;
-	auto operator=(input_range_t &&) -> input_range_t & = default;
-	auto operator=(input_range_t const &) -> input_range_t & = delete;
-
-	constexpr auto begin() && {
-		return input_iterator(containers::begin(sized_range), containers::end(sized_range));
-	}
-	constexpr auto end() const {
-		return std::default_sentinel;
-	}
-};
-
-} // inline namespace adl
+constexpr auto make_forward_range = [] { return forward_range_t(bounded::integer<0, 4>(3_bi)); };
+constexpr auto make_sized_input_range = [] { return sized_input_range_t(bounded::integer<0, 4>(3_bi)); };
+constexpr auto make_input_range = [] { return input_range_t(bounded::integer<0, 4>(3_bi)); };
 
 constexpr auto test_drop(auto get_source) {
 	BOUNDED_ASSERT(containers::equal(containers::drop(get_source(), 0_bi), containers::array{0, 1, 2}));
@@ -158,18 +61,18 @@ static_assert(test_drop([] -> auto const & { return sized_range; }));
 static_assert(containers::drop(sized_range, 1_bi)[0_bi] == 1);
 static_assert(test_drop([] { return containers::span<int const>(sized_range); }));
 static_assert(containers::drop(containers::span<int const>(sized_range), 1_bi)[0] == 1);
-static_assert(test_drop([] { return unsized_range; }));
-static_assert(test_drop(bounded::construct<sized_input_range_t>));
-static_assert(containers::size(containers::drop(sized_input_range_t(), 2_bi)) == 1_bi);
-static_assert(test_drop(bounded::construct<input_range_t>));
+static_assert(test_drop(make_forward_range));
+static_assert(test_drop(make_sized_input_range));
+static_assert(containers::size(containers::drop(make_sized_input_range(), 2_bi)) == 1_bi);
+static_assert(test_drop(make_input_range));
 
 template<typename Range, auto index>
 concept droppable = requires(Range range) { containers::drop(range, index); };
 
 static_assert(!droppable<sized_range_t, -1_bi>);
-static_assert(!droppable<unsized_range_t, -1_bi>);
-static_assert(!droppable<sized_input_range_t, -1_bi>);
-static_assert(!droppable<input_range_t, -1_bi>);
+static_assert(!droppable<forward_range_t<bounded::integer<0, 4>>, -1_bi>);
+static_assert(!droppable<sized_input_range_t<bounded::integer<0, 4>>, -1_bi>);
+static_assert(!droppable<input_range_t<bounded::integer<0, 4>>, -1_bi>);
 
 
 constexpr auto test_drop_exactly(auto get_source) {
@@ -202,23 +105,23 @@ static_assert(test_drop_exactly([] -> auto const & { return sized_range; }));
 static_assert(containers::drop_exactly(sized_range, 1_bi)[0_bi] == 1);
 static_assert(test_drop_exactly([] { return containers::span<int const>(sized_range); }));
 static_assert(containers::drop_exactly(containers::span<int const>(sized_range), 1_bi)[0] == 1);
-static_assert(test_drop_exactly([] { return unsized_range; }));
-static_assert(test_drop_exactly(bounded::construct<sized_input_range_t>));
-static_assert(containers::size(containers::drop_exactly(sized_input_range_t(), 2_bi)) == 1_bi);
-static_assert(test_drop_exactly(bounded::construct<input_range_t>));
+static_assert(test_drop_exactly(make_forward_range));
+static_assert(test_drop_exactly(make_sized_input_range));
+static_assert(containers::size(containers::drop_exactly(make_sized_input_range(), 2_bi)) == 1_bi);
+static_assert(test_drop_exactly(make_input_range));
 
 constexpr auto too_large_count = bounded::integer<0, 4>(4_bi);
 TEST_CASE("drop_exactly: drop_exactly fails with too-large count for sized range") {
 	CHECK_THROWS(containers::drop_exactly(sized_range, too_large_count));
 }
 TEST_CASE("drop_exactly: drop_exactly fails with too-large count for unsized range") {
-	CHECK_THROWS(containers::drop_exactly(unsized_range, too_large_count));
+	CHECK_THROWS(containers::drop_exactly(make_forward_range(), too_large_count));
 }
 TEST_CASE("drop_exactly: drop_exactly fails with too-large count for sized input range") {
-	CHECK_THROWS(containers::drop_exactly(sized_input_range_t(), too_large_count));
+	CHECK_THROWS(containers::drop_exactly(make_sized_input_range(), too_large_count));
 }
 TEST_CASE("drop_exactly: drop_exactly fails with too-large count for unsized input range") {
-	CHECK_THROWS(containers::drop_exactly(input_range_t(), too_large_count));
+	CHECK_THROWS(containers::drop_exactly(make_input_range(), too_large_count));
 }
 
 } // namespace
