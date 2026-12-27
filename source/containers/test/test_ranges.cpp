@@ -28,7 +28,15 @@ using count_t = bounded::integer<0, max_size>;
 enum class category {
 	input,
 	forward,
+	forward_random_access,
 };
+
+template<typename Count, category c>
+using offset = std::conditional_t<
+	c >= category::forward_random_access,
+	Count,
+	bounded::constant_t<1>
+>;
 
 template<typename Size, category c>
 struct iterator {
@@ -55,7 +63,7 @@ struct iterator {
 
 	friend constexpr auto operator+(
 		iterator const lhs,
-		bounded::constant_t<1> const rhs
+		offset<count_type, c> const rhs
 	) -> iterator {
 		return iterator(bounded::check_in_range<count_type>(lhs.m_count + rhs), lhs.m_last);
 	}
@@ -70,6 +78,41 @@ struct iterator {
 private:
 	[[no_unique_address]] count_type m_count;
 	[[no_unique_address]] count_type m_last;
+};
+
+export template<typename Size>
+struct sized_forward_random_access_range_t {
+	explicit constexpr sized_forward_random_access_range_t(Size size):
+		m_size(size)
+	{
+	}
+	constexpr auto begin() const {
+		return iterator<Size, category::forward_random_access>(0_bi, m_size);
+	}
+	constexpr auto end() const {
+		return iterator<Size, category::forward_random_access>(m_size, m_size);
+	}
+	constexpr auto size() const -> Size {
+		return m_size;
+	}
+private:
+	[[no_unique_address]] Size m_size;
+};
+
+export template<typename Size>
+struct forward_random_access_range_t {
+	explicit constexpr forward_random_access_range_t(Size size):
+		m_size(size)
+	{
+	}
+	constexpr auto begin() const {
+		return iterator<Size, category::forward_random_access>(0_bi, m_size);
+	}
+	constexpr auto end() const {
+		return iterator<Size, category::forward_random_access>(m_size, m_size);
+	}
+private:
+	[[no_unique_address]] Size m_size;
 };
 
 export template<typename Size>
