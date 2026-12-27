@@ -39,7 +39,7 @@ using namespace bounded::literal;
 namespace containers {
 
 enum class take_policy {
-	at_most, assume_exactly, all
+	at_most, exactly, assume_exactly, all
 };
 
 template<typename Sentinel, take_policy>
@@ -209,6 +209,13 @@ constexpr auto take_impl(Range && source, Count const count) {
 			}
 			return containers::subrange(OPERATORS_FORWARD(source));
 		} else {
+			if constexpr (policy == take_policy::exactly) {
+				if (source_size < count) {
+					throw std::runtime_error(
+						"Tried to `take_exactly` more elements than were in the source range"
+					);
+				}
+			}
 			auto const true_count = bounded::min(source_size, count);
 			if constexpr (forward_random_access_iterator<iterator>) {
 				return containers::subrange(
@@ -245,6 +252,17 @@ constexpr auto take_impl(Range && source, Count const count) {
 export template<range Range, bounded::bounded_integer Count> requires(numeric_traits::min_value<Count> >= 0_bi)
 constexpr auto take(Range && source, Count const count) {
 	return ::containers::take_impl<take_policy::at_most>(OPERATORS_FORWARD(source), count);
+}
+
+// Throws if `count > containers::size(source)`.
+export template<sized_range Range, bounded::bounded_integer Count> requires(
+	0_bi <= numeric_traits::min_value<Count> and
+	numeric_traits::max_value<Count> <= numeric_traits::max_value<range_size_t<Range>>
+)
+constexpr auto take_exactly(Range && source, Count const count) {
+	auto result = ::containers::take_impl<take_policy::exactly>(OPERATORS_FORWARD(source), count);
+	auto last = containers::end(result);
+	return containers::subrange(containers::begin(std::move(result)), std::move(last), count);
 }
 
 export template<range Range, bounded::bounded_integer Count> requires(0_bi <= numeric_traits::min_value<Count> and numeric_traits::min_value<range_size_t<Range>> <= numeric_traits::max_value<Count>)
