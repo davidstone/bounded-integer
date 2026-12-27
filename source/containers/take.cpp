@@ -38,11 +38,11 @@ using namespace bounded::literal;
 
 namespace containers {
 
-enum class extra_elements_policy {
+enum class take_policy {
 	drop, exception
 };
 
-template<typename Sentinel, extra_elements_policy>
+template<typename Sentinel, take_policy>
 struct counted_sentinel {
 	counted_sentinel() = default;
 	constexpr explicit counted_sentinel(Sentinel sentinel):
@@ -85,9 +85,9 @@ struct counted_iterator : iterator_category_base<Iterator> {
 	friend constexpr auto operator==(counted_iterator const & lhs, counted_iterator const & rhs) -> bool {
 		return rhs.m_count == lhs.m_count;
 	}
-	template<typename Sentinel, extra_elements_policy policy>
+	template<typename Sentinel, take_policy policy>
 	friend constexpr auto operator==(counted_iterator const & lhs, counted_sentinel<Sentinel, policy> const & rhs) -> bool {
-		if constexpr (policy == extra_elements_policy::drop) {
+		if constexpr (policy == take_policy::drop) {
 			return lhs.m_count == 0_bi or lhs.m_it == rhs.base();
 		} else {
 			if (lhs.m_it == rhs.base()) {
@@ -104,7 +104,7 @@ struct counted_iterator : iterator_category_base<Iterator> {
 	friend constexpr auto operator<=>(counted_iterator const & lhs, counted_iterator const & rhs) {
 		return rhs.m_count <=> lhs.m_count;
 	}
-	template<typename Sentinel, extra_elements_policy policy>
+	template<typename Sentinel, take_policy policy>
 	friend constexpr auto operator<=>(counted_iterator const & lhs, counted_sentinel<Sentinel, policy> const & rhs) {
 		return lhs == rhs ? std::strong_ordering::equal : std::strong_ordering::less;
 	}
@@ -122,7 +122,7 @@ struct counted_iterator : iterator_category_base<Iterator> {
 	friend constexpr auto operator-(counted_iterator const & lhs, counted_iterator const & rhs) {
 		return rhs.m_count - lhs.m_count;
 	}
-	template<random_access_sentinel_for<Iterator> Sentinel, extra_elements_policy policy>
+	template<random_access_sentinel_for<Iterator> Sentinel, take_policy policy>
 	friend constexpr auto operator-(counted_sentinel<Sentinel, policy> const & lhs, counted_iterator const & rhs) {
 		static_assert(std::same_as<
 			decltype(rhs.m_count),
@@ -131,7 +131,7 @@ struct counted_iterator : iterator_category_base<Iterator> {
 		BOUNDED_ASSERT(rhs.m_count == lhs.base() - rhs.m_it);
 		return rhs.m_count;
 	}
-	template<random_access_sentinel_for<Iterator> Sentinel, extra_elements_policy policy>
+	template<random_access_sentinel_for<Iterator> Sentinel, take_policy policy>
 	friend constexpr auto operator-(counted_iterator const & lhs, counted_sentinel<Sentinel, policy> const & rhs) {
 		return -(rhs - lhs);
 	}
@@ -186,7 +186,7 @@ private:
 	[[BOUNDED_NO_UNIQUE_ADDRESS]] Iterator m_it;
 };
 
-template<extra_elements_policy policy, range Range, bounded::bounded_integer Count> requires(numeric_traits::min_value<Count> >= 0_bi)
+template<take_policy policy, range Range, bounded::bounded_integer Count> requires(numeric_traits::min_value<Count> >= 0_bi)
 constexpr auto take_impl(Range && source, Count const count) {
 	using iterator = iterator_t<Range>;
 	using count_type = bounded::integer<
@@ -199,7 +199,7 @@ constexpr auto take_impl(Range && source, Count const count) {
 
 	if constexpr (sized_range<Range>) {
 		auto const source_size = bounded::integer(containers::size(source));
-		if constexpr (policy == extra_elements_policy::exception) {
+		if constexpr (policy == take_policy::exception) {
 			if (source_size > count) {
 				throw std::runtime_error("Did not take all elements of range");
 			}
@@ -240,12 +240,12 @@ constexpr auto take_impl(Range && source, Count const count) {
 
 export template<range Range, bounded::bounded_integer Count> requires(numeric_traits::min_value<Count> >= 0_bi)
 constexpr auto take(Range && source, Count const count) {
-	return ::containers::take_impl<extra_elements_policy::drop>(OPERATORS_FORWARD(source), count);
+	return ::containers::take_impl<take_policy::drop>(OPERATORS_FORWARD(source), count);
 }
 
 export template<range Range, bounded::bounded_integer Count> requires(0_bi <= numeric_traits::min_value<Count> and numeric_traits::min_value<range_size_t<Range>> <= numeric_traits::max_value<Count>)
 constexpr auto check_size_not_greater_than(Range && source, Count const count) {
-	return ::containers::take_impl<extra_elements_policy::exception>(OPERATORS_FORWARD(source), count);
+	return ::containers::take_impl<take_policy::exception>(OPERATORS_FORWARD(source), count);
 }
 
 } // namespace containers
