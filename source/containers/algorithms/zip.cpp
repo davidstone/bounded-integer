@@ -160,7 +160,7 @@ private:
 	static constexpr auto all_are_sized = (... and sized_range<Ranges>);
 
 	static constexpr auto as_tuple(Ranges && ... ranges) {
-		if constexpr (all_are_sized and !check_equal_sizes and sizeof...(Ranges) != 0) {
+		if constexpr (all_are_sized and !check_equal_sizes and sizeof...(Ranges) > 1) {
 			auto const min = bounded::min(containers::size(ranges)...);
 			return tv::tuple(containers::take(OPERATORS_FORWARD(ranges), min)...);
 		} else {
