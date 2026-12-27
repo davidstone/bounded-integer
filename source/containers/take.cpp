@@ -196,35 +196,34 @@ constexpr auto take_impl(Range && source, Count const count) {
 		)>
 	>;
 
-	if constexpr (sized_range<Range> and policy == extra_elements_policy::exception) {
-		auto const source_size = containers::size(source);
-		if (source_size > count) {
-			throw std::runtime_error("Did not take all elements of range");
-		}
-		return containers::subrange(OPERATORS_FORWARD(source));
-	} else if constexpr (sized_range<Range>) {
-		auto const true_count = bounded::min(
-			bounded::integer(containers::size(source)),
-			count
-		);
-		if constexpr (forward_random_access_iterator<iterator>) {
-			return containers::subrange(
-				random_access_counted_iterator<iterator, count_type>(
-					containers::begin(OPERATORS_FORWARD(source))
-				),
-				true_count
-			);
+	if constexpr (sized_range<Range>) {
+		auto const source_size = bounded::integer(containers::size(source));
+		if constexpr (policy == extra_elements_policy::exception) {
+			if (source_size > count) {
+				throw std::runtime_error("Did not take all elements of range");
+			}
+			return containers::subrange(OPERATORS_FORWARD(source));
 		} else {
-			return containers::subrange(
-				counted_iterator<iterator, count_type>(
-					containers::begin(OPERATORS_FORWARD(source)),
+			auto const true_count = bounded::min(source_size, count);
+			if constexpr (forward_random_access_iterator<iterator>) {
+				return containers::subrange(
+					random_access_counted_iterator<iterator, count_type>(
+						containers::begin(OPERATORS_FORWARD(source))
+					),
 					true_count
-				),
-				counted_sentinel<sentinel_t<Range>, policy>(
-					containers::end(OPERATORS_FORWARD(source))
-				),
-				true_count
-			);
+				);
+			} else {
+				return containers::subrange(
+					counted_iterator<iterator, count_type>(
+						containers::begin(OPERATORS_FORWARD(source)),
+						true_count
+					),
+					counted_sentinel<sentinel_t<Range>, policy>(
+						containers::end(OPERATORS_FORWARD(source))
+					),
+					true_count
+				);
+			}
 		}
 	} else {
 		auto const used_count = count_type(bounded::min(count, numeric_traits::max_value<count_type>));
