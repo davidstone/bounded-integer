@@ -202,13 +202,25 @@ constexpr auto take_impl(Range && source, Count const count) {
 			throw std::runtime_error("Did not take all elements of range");
 		}
 		return containers::subrange(OPERATORS_FORWARD(source));
-	} else if constexpr (sized_range<Range> and forward_random_access_iterator<iterator>) {
+	} else if constexpr (sized_range<Range>) {
 		auto const true_count = bounded::min(
 			bounded::integer(containers::size(source)),
 			count
 		);
-		auto first = random_access_counted_iterator<iterator, count_type>(containers::begin(OPERATORS_FORWARD(source)));
-		return containers::subrange(first, true_count);
+		if constexpr (forward_random_access_iterator<iterator>) {
+			return containers::subrange(
+				random_access_counted_iterator<iterator, count_type>(
+					containers::begin(OPERATORS_FORWARD(source))
+				),
+				true_count
+			);
+		} else {
+			return containers::subrange(
+				counted_iterator(containers::begin(OPERATORS_FORWARD(source)), true_count),
+				counted_sentinel<sentinel_t<Range>, policy>(containers::end(OPERATORS_FORWARD(source))),
+				true_count
+			);
+		}
 	} else {
 		auto const used_count = count_type(bounded::min(count, numeric_traits::max_value<count_type>));
 		return containers::subrange(
