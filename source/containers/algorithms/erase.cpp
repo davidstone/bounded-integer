@@ -107,11 +107,12 @@ constexpr auto erase_if(Container & container, auto predicate) -> count_type<Con
 			return result;
 		}
 		for (auto it = ::containers::next(new_last); it != last; ++it) {
-			if (!predicate(*it)) {
+			if (predicate(*it)) {
+				++result;
+			} else {
 				// TODO: Relocate?
 				*new_last = std::move(*it);
 				++new_last;
-				++result;
 			}
 		}
 		containers::erase_to_end(container, new_last);
