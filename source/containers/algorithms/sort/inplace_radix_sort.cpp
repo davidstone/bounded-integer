@@ -219,7 +219,10 @@ private:
 		auto partitions = partition_counts(to_sort, extract_key, sort_data, offset);
 		auto const first = containers::begin(to_sort);
 		using difference_type = iter_difference_t<decltype(first)>;
-		if (partitions.number > 1) {
+		auto move_to_partitions = [&] {
+			if (partitions.number <= 1) {
+				return;
+			}
 			std::uint8_t * current_block_ptr = partitions.remaining.data();
 			PartitionInfo * current_block = partitions.partitions.data() + *current_block_ptr;
 			std::uint8_t * last_block = partitions.remaining.data() + partitions.number - 1;
@@ -251,7 +254,8 @@ private:
 					swap(*it, to_sort[partition_offset]);
 				}
 			}
-		}
+		};
+		move_to_partitions();
 		auto partition_begin = first;
 		for (std::uint8_t * it = partitions.remaining.data(), * remaining_end = partitions.remaining.data() + partitions.number; it != remaining_end; ++it) {
 			auto const end_offset = ::bounded::assume_in_range<difference_type>(partitions.partitions[*it].next_offset);

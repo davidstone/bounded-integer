@@ -21,12 +21,19 @@ import std_module;
 
 using namespace containers_test;
 
+template<std::ptrdiff_t american_flag_sort_threshold>
 constexpr auto test_sort(auto data, auto function) {
-	containers::inplace_radix_sort<1, 1>(
+	containers::inplace_radix_sort<1, american_flag_sort_threshold>(
 		containers::subrange(containers::begin(data.input), containers::end(data.input)),
 		function
 	);
 	return data.input == data.expected;
+}
+
+constexpr auto test_sort(auto data, auto function) {
+	BOUNDED_ASSERT(test_sort<1>(data, function));
+	BOUNDED_ASSERT(test_sort<1024>(std::move(data), function));
+	return true;
 }
 
 constexpr auto test_sort(auto data) {
@@ -90,5 +97,7 @@ static_assert(test_sort(make_vector_tuple()));
 static_assert(test_sort(make_tuple_vector()));
 static_assert(test_sort(tuple_tuple));
 
-static_assert(test_sort(make_move_only(), default_copy));
-static_assert(test_sort(make_wrapper(), get_value_member));
+static_assert(test_sort<1>(make_move_only(), default_copy));
+static_assert(test_sort<1024>(make_move_only(), default_copy));
+static_assert(test_sort<1>(make_wrapper(), get_value_member));
+static_assert(test_sort<1024>(make_wrapper(), get_value_member));
